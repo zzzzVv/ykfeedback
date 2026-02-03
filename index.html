@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户反馈表单</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 4px;
+            background: linear-gradient(to right, #3498db, #2ecc71);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-top: 15px;
+        }
+        
+        .feedback-form {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.05rem;
+        }
+        
+        .required:after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .rating-group {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .rating-label {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: normal;
+            color: #666;
+        }
+        
+        .rating-label:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .rating-input {
+            display: none;
+        }
+        
+        .rating-input:checked + .rating-label {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #2ecc71, #1abc9c);
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(to right, #27ae60, #16a085);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .reset-btn {
+            background-color: #f8f9fa;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e9ecef;
+        }
+        
+        .feedback-preview {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            display: none;
+        }
+        
+        .preview-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .preview-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .preview-label {
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .preview-value {
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+        
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .feedback-form {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .rating-group {
+                flex-wrap: wrap;
+            }
+            
+            .rating-label {
+                flex: 0 0 calc(50% - 10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-comment-dots"></i> 用户反馈</h1>
+            <p class="subtitle">您的意见和建议对我们非常重要，请填写以下表单帮助我们改进</p>
+        </header>
+        
+        <main>
+            <form id="feedbackForm" class="feedback-form">
+                <div class="form-group">
+                    <label for="name" class="required">姓名</label>
+                    <input type="text" id="name" name="name" placeholder="请输入您的姓名">
+                    <div class="error-message" id="nameError">请输入您的姓名</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="required">电子邮箱</label>
+                    <input type="email" id="email" name="email" placeholder="请输入您的电子邮箱">
+                    <div class="error-message" id="emailError">请输入有效的电子邮箱地址</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="feedbackType" class="required">反馈类型</label>
+                    <select id="feedbackType" name="feedbackType">
+                        <option value="">请选择反馈类型</option>
+                        <option value="bug">错误报告</option>
+                        <option value="suggestion">功能建议</option>
+                        <option value="complaint">投诉</option>
+                        <option value="praise">表扬</option>
+                        <option value="other">其他</option>
+                    </select>
+                    <div class="error-message" id="typeError">请选择反馈类型</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="rating" class="required">满意度评分</label>
+                    <div class="rating-group">
+                        <input type="radio" id="rating1" name="rating" value="1" class="rating-input">
+                        <label for="rating1" class="rating-label">非常不满意</label>
+                        
+                        <input type="radio" id="rating2" name="rating" value="2" class="rating-input">
+                        <label for="rating2" class="rating-label">不满意</label>
+                        
+                        <input type="radio" id="rating3" name="rating" value="3" class="rating-input">
+                        <label for="rating3" class="rating-label">一般</label>
+                        
+                        <input type="radio" id="rating4" name="rating" value="4" class="rating-input">
+                        <label for="rating4" class="rating-label">满意</label>
+                        
+                        <input type="radio" id="rating5" name="rating" value="5" class="rating-input">
+                        <label for="rating5" class="rating-label">非常满意</label>
+                    </div>
+                    <div class="error-message" id="ratingError">请选择满意度评分</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message" class="required">反馈内容</label>
+                    <textarea id="message" name="message" placeholder="请详细描述您的反馈内容，包括具体问题、建议或体验..."></textarea>
+                    <div class="error-message" id="messageError">请输入反馈内容</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactMethod">首选联系方式</label>
+                    <select id="contactMethod" name="contactMethod">
+                        <option value="">无需联系</option>
+                        <option value="email">电子邮件</option>
+                        <option value="phone">电话</option>
+                        <option value="wechat">微信</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="subscribe" name="subscribe" checked>
+                        <label for="subscribe">接收后续反馈进展通知</label>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> 提交反馈
+                    </button>
+                    <button type="button" id="resetBtn" class="reset-btn">
+                        <i class="fas fa-redo"></i> 重置表单
+                    </button>
+                </div>
+            </form>
+            
+            <div id="successMessage" class="success-message">
+                <i class="fas fa-check-circle"></i> 感谢您的反馈！我们已经收到您的提交。
+            </div>
+            
+            <div id="feedbackPreview" class="feedback-preview">
+                <h2 class="preview-title">反馈内容预览</h2>
+                <div class="preview-item">
+                    <div class="preview-label">姓名</div>
+                    <div class="preview-value" id="previewName"></div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-label">电子邮箱</div>
+                    <div class="preview-value" id="previewEmail"></div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-label">反馈类型</div>
+                    <div class="preview-value" id="previewType"></div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-label">满意度评分</div>
+                    <div class="preview-value" id="previewRating"></div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-label">反馈内容</div>
+                    <div class="preview-value" id="previewMessage"></div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-label">首选联系方式</div>
+                    <div class="preview-value" id="previewContact"></div>
+                </div>
+                <div class="preview-item">
+                    <div class="preview-label">接收通知</div>
+                    <div class="preview-value" id="previewSubscribe"></div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>© 2023 产品反馈中心 | 我们重视每一位用户的意见</p>
+            <p>承诺：我们会在3个工作日内回复您的反馈</p>
+        </footer>
+    </div>
+
+    <script>
+        // 表单验证和提交处理
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('feedbackForm');
+            const resetBtn = document.getElementById('resetBtn');
+            const preview = document.getElementById('feedbackPreview');
+            const successMessage = document.getElementById('successMessage');
+            
+            // 验证表单字段
+            function validateField(fieldId, errorId, validationFn) {
+                const field = document.getElementById(fieldId);
+                const error = document.getElementById(errorId);
+                const isValid = validationFn(field.value);
+                
+                if (!isValid) {
+                    error.style.display = 'block';
+                    field.style.borderColor = '#e74c3c';
+                    return false;
+                } else {
+                    error.style.display = 'none';
+                    field.style.borderColor = '#e0e0e0';
+                    return true;
+                }
+            }
+            
+            // 验证姓名
+            function validateName(name) {
+                return name.trim().length > 0;
+            }
+            
+            // 验证邮箱
+            function validateEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            // 验证反馈类型
+            function validateType(type) {
+                return type !== '';
+            }
+            
+            // 验证评分
+            function validateRating() {
+                const ratingSelected = document.querySelector('input[name="rating"]:checked');
+                const error = document.getElementById('ratingError');
+                
+                if (!ratingSelected) {
+                    error.style.display = 'block';
+                    return false;
+                } else {
+                    error.style.display = 'none';
+                    return true;
+                }
+            }
+            
+            // 验证消息
+            function validateMessage(message) {
+                return message.trim().length > 0;
+            }
+            
+            // 更新预览
+            function updatePreview() {
+                // 获取表单值
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const type = document.getElementById('feedbackType').value;
+                const rating = document.querySelector('input[name="rating"]:checked');
+                const message = document.getElementById('message').value;
+                const contact = document.getElementById('contactMethod').value;
+                const subscribe = document.getElementById('subscribe').checked;
+                
+                // 类型映射
+                const typeMap = {
+                    'bug': '错误报告',
+                    'suggestion': '功能建议',
+                    'complaint': '投诉',
+                    'praise': '表扬',
+                    'other': '其他'
+                };
+                
+                const contactMap = {
+                    '': '无需联系',
+                    'email': '电子邮件',
+                    'phone': '电话',
+                    'wechat': '微信'
+                };
+                
+                const ratingMap = {
+                    '1': '非常不满意',
+                    '2': '不满意',
+                    '3': '一般',
+                    '4': '满意',
+                    '5': '非常满意'
+                };
+                
+                // 更新预览元素
+                document.getElementById('previewName').textContent = name || '未填写';
+                document.getElementById('previewEmail').textContent = email || '未填写';
+                document.getElementById('previewType').textContent = typeMap[type] || '未选择';
+                document.getElementById('previewRating').textContent = rating ? ratingMap[rating.value] : '未选择';
+                document.getElementById('previewMessage').textContent = message || '未填写';
+                document.getElementById('previewContact').textContent = contactMap[contact] || '未选择';
+                document.getElementById('previewSubscribe').textContent = subscribe ? '是' : '否';
+            }
+            
+            // 提交表单
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 验证所有字段
+                const isNameValid = validateField('name', 'nameError', validateName);
+                const isEmailValid = validateField('email', 'emailError', validateEmail);
+                const isTypeValid = validateField('feedbackType', 'typeError', validateType);
+                const isRatingValid = validateRating();
+                const isMessageValid = validateField('message', 'messageError', validateMessage);
+                
+                if (isNameValid && isEmailValid && isTypeValid && isRatingValid && isMessageValid) {
+                    // 更新预览
+                    updatePreview();
+                    
+                    // 显示预览和成功消息
+                    preview.style.display = 'block';
+                    successMessage.style.display = 'block';
+                    
+                    // 滚动到预览位置
+                    preview.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // 3秒后重置表单
+                    setTimeout(() => {
+                        form.reset();
+                        preview.style.display = 'none';
+                        successMessage.style.display = 'none';
+                    }, 3000);
+                } else {
+                    // 如果有错误，滚动到第一个错误处
+                    const firstError = document.querySelector('.error-message[style*="display: block"]');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+            
+            // 实时验证
+            document.getElementById('name').addEventListener('blur', function() {
+                validateField('name', 'nameError', validateName);
+            });
+            
+            document.getElementById('email').addEventListener('blur', function() {
+                validateField('email', 'emailError', validateEmail);
+            });
+            
+            document.getElementById('feedbackType').addEventListener('change', function() {
+                validateField('feedbackType', 'typeError', validateType);
+            });
+            
+            document.getElementById('message').addEventListener('blur', function() {
+                validateField('message', 'messageError', validateMessage);
+            });
+            
+            // 评分选择
+            const ratingInputs = document.querySelectorAll('.rating-input');
+            ratingInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    validateRating();
+                });
+            });
+            
+            // 重置表单
+            resetBtn.addEventListener('click', function() {
+                form.reset();
+                
+                // 清除所有错误消息
+                const errorMessages = document.querySelectorAll('.error-message');
+                errorMessages.forEach(error => {
+                    error.style.display = 'none';
+                });
+                
+                // 重置边框颜色
+                const formInputs = document.querySelectorAll('input, select, textarea');
+                formInputs.forEach(input => {
+                    input.style.borderColor = '#e0e0e0';
+                });
+                
+                // 隐藏预览和成功消息
+                preview.style.display = 'none';
+                successMessage.style.display = 'none';
+            });
+            
+            // 表单输入时更新预览
+            form.addEventListener('input', function() {
+                updatePreview();
+            });
+            
+            // 初始更新预览
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
